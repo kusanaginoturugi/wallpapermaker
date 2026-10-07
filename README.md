@@ -29,7 +29,11 @@ Debian の場合は `apt install chromium-headless-shell fonts-noto-cjk` で入�
 ## テスト
 
 ```bash
-bin/rails test test/services/wallpaper_markdown_renderer_test.rb
+bin/rails test
+bin/rubocop
 ```
 
-コントローラテストは、この環境では test DB 初期化時に `schema_migrations already exists` で失敗しました。DB 周りを整えた後に再実行してください。
+## デプロイ
+
+`main` に push すると、CI が通ったあとに Tailscale 経由で本番（`showway-t4g` の nspawn コンテナ）へ自動デプロイされます。
+構成・Secrets・サーバー側の準備は [docs/deploy.md](docs/deploy.md) を参照してください。

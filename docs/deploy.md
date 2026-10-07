@@ -52,10 +52,57 @@ shred -u /tmp/wpm_ci; rm /tmp/wpm_ci.pub
 
 鍵を入れ替えるときは、新しい公開鍵を追記して Secret を更新してから、古い公開鍵を `authorized_keys` から消す。
 
-## サーバーに必要なパッケージ
+鍵の登録後は、公開鍵がコンテナに入ったことを確認する。
+
+```sh
+ssh showway-c-t4g 'grep wallpapermaker-ci ~/.ssh/authorized_keys'
+```
+
+## 本番サーバー
+
+| 項目 | 内容 |
+| --- | --- |
+| 接続 | `ssh showway-c-t4g`（Tailscale 経由で `showway-t4g` の `65522` 番） |
+| OS | Debian 13 (trixie) / aarch64 |
+| アプリ | `/home/admin/wallpapermaker`（`admin` ユーザー） |
+| Ruby | mise の 3.4.8 |
+| サービス | `wallpapermaker.service`（systemd、puma） |
+| ポート | `3006`（サーバー上の作業ツリーで `config/puma.rb` を書き換えている） |
+
+サーバー上の `config/puma.rb` と `config/environments/development.rb` はローカル変更のままになっている。
+これらを変更するコミットを push すると `git pull --ff-only` が失敗するので、その前に `PORT=3006` を systemd の unit に移すこと。
+
+### 必要なパッケージ
 
 PNG 出力に headless Chromium と日本語フォントを使う。
 
 ```sh
 sudo apt install chromium-headless-shell fonts-noto-cjk
 ```
+
+`WallpaperExporter` は `/usr/bin/chromium-headless-shell` を最初に探す。
+
+### よく使うコマンド
+
+```sh
+# 状態とログ
+ssh showway-c-t4g 'systemctl status wallpapermaker --no-pager'
+ssh showway-c-t4g 'sudo journalctl -u wallpapermaker -n 100 --no-pager'
+
+# 手動デプロイ（CI と同じ処理）
+ssh showway-c-t4g 'bash ~/wallpapermaker/scripts/deploy.sh'
+
+# CI の deploy だけやり直す
+gh run rerun <run-id> --failed
+```
+
+## トラブルシューティング
+
+- `Load key "/home/runner/deploy_key": error in libcrypto`
+  `EC2_SSH_KEY` の中身が秘密鍵として読めない。対話入力で貼り付けて 1 行目しか入っていない場合が多い。`gh secret set EC2_SSH_KEY < 秘密鍵` でファイルから登録し直す。
+- `Permission denied (publickey,password)`
+  コンテナの `authorized_keys` に公開鍵が入っていない。上の確認コマンドで見る。
+- PNG 出力で「Chromium が見つかりません」
+  サーバーに `chromium-headless-shell` が入っていない。上のパッケージを入れる。
+- PNG の日本語が豆腐になる
+  `fonts-noto-cjk` が入っていない。
