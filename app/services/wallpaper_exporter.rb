@@ -16,8 +16,8 @@ class WallpaperExporter
     browser = chromium_path
     raise ExportError, "Chromium が見つかりません。PNG出力には headless Chromium が必要です。" unless browser
 
-    html_file = Tempfile.new(["wallpaper", ".html"])
-    png_file = Tempfile.new(["wallpaper", ".png"])
+    html_file = Tempfile.new([ "wallpaper", ".html" ])
+    png_file = Tempfile.new([ "wallpaper", ".png" ])
     html_file.write(document)
     html_file.flush
 

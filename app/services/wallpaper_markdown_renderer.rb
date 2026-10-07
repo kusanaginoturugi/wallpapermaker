@@ -178,7 +178,7 @@ class WallpaperMarkdownRenderer
       cursor += 1
     end
 
-    [{ type: :table, header: header, alignments: alignments, rows: rows }, consumed_lines]
+    [ { type: :table, header: header, alignments: alignments, rows: rows }, consumed_lines ]
   end
 
   def render_table(block)
