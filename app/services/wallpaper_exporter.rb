@@ -4,7 +4,7 @@ require "tempfile"
 class WallpaperExporter
   class ExportError < StandardError; end
 
-  CHROMIUM_CANDIDATES = %w[/usr/bin/chromium /usr/bin/chromium-browser /usr/bin/google-chrome /usr/bin/google-chrome-stable].freeze
+  CHROMIUM_CANDIDATES = %w[/usr/bin/chromium-headless-shell /usr/bin/chromium /usr/bin/chromium-browser /usr/bin/google-chrome /usr/bin/google-chrome-stable].freeze
 
   attr_reader :wallpaper
 

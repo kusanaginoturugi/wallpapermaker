@@ -22,8 +22,9 @@ bin/rails server
 
 ## PNG 出力要件
 
-PNG 書き出しには headless 実行可能な `chromium` が必要です。
-この実装では `/usr/bin/chromium` を優先して利用します。
+PNG 書き出しには headless 実行可能な Chromium が必要です。
+この実装では `/usr/bin/chromium-headless-shell` を優先し、なければ `/usr/bin/chromium` などを利用します。
+Debian の場合は `apt install chromium-headless-shell fonts-noto-cjk` で入ります（日本語フォントがないと文字化けします）。
 
 ## テスト
 
